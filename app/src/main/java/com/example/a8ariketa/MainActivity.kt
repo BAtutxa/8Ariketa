@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +25,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,8 +65,8 @@ fun TxakurrakAPP(modifier: Modifier = Modifier
 
 @Composable
 fun TxakurraItem(txakurra : Txakurra) {
-    Card(modifier = Modifier.padding(10.dp).width(300.dp)){
-        Row (modifier = Modifier.width(250.dp).height(100.dp).padding(10.dp)){
+    Card(modifier = Modifier.padding(10.dp)){
+        Row (modifier = Modifier.padding(10.dp)){
             TxakurraIcon(txakurra.irudia)
             TxakurraInformazioa(txakurra.izena, txakurra.adina, txakurra.deskribapena)
         }
@@ -88,19 +92,19 @@ fun TxakurraIcon(stringIrudi : String, modifier: Modifier = Modifier) {
     Image(
         painter = aukeratuta,
         contentDescription = null,
-        modifier = Modifier.size(70.dp)
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .size(70.dp)
+            .clip(CircleShape)
     )
 }
 
 @Composable
 fun TxakurraInformazioa(izena : String, adina : Int, deskribapena : String, modifier: Modifier = Modifier) {
-    Column(){
-        Text(
-            text = izena
-        )
-        Text(
-            text = adina.toString()
-        )
+    Column(modifier = modifier) {
+        Text(text = izena, style = MaterialTheme.typography.displayMedium)
+        Text(text = "$adina urte", style = MaterialTheme.typography.bodyLarge)
+        Text(text = deskribapena, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
