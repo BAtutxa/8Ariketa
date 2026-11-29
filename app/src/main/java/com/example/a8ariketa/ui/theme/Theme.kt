@@ -260,7 +260,8 @@ fun _8AriketaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     //darkTheme: Boolean = true, modo ilunean jartzeko
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    //dynamicColor: Boolean = true, defektuz agertzen dena
+    dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
     val colorScheme = when {
