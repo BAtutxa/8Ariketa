@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.layout.*
 import androidx.compose.ui.tooling.preview.*
-import com.example.a8ariketa.ui.theme._8AriketaTheme
+import com.example.a8ariketa.ui.theme.AppTheme
 import kotlin.collections.*
 import com.google.gson.*
 import com.google.gson.reflect.*
@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            _8AriketaTheme {
+            AppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TxakurrakAPP(
                         modifier = Modifier.padding(innerPadding)
@@ -76,7 +76,8 @@ fun TxakurraItem(
 
     Card(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium
     ) {
         Row(
             modifier = Modifier
@@ -116,19 +117,19 @@ fun TxakurraInformazioa(
     modifier: Modifier = Modifier
 ) {
     Column(modifier=modifier){
+        // Txakurraren izena displaymedium styloa aplikatuko zaio
         Text(
             text = izena,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.displayMedium
         )
+        // Eta beste informazioari bodyLarge
         Text(
             text = "$adina urte",
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyLarge
         )
-
         Text(
             text = deskribapena,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
@@ -136,7 +137,7 @@ fun TxakurraInformazioa(
 @Preview(showBackground = true)
 @Composable
 fun TxakurraPreview() {
-    _8AriketaTheme {
+    AppTheme {
         TxakurrakAPP()
     }
 }
