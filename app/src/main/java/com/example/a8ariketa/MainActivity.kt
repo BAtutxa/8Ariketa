@@ -1,4 +1,3 @@
-
 package com.example.a8ariketa
 
 import android.os.Bundle
@@ -9,18 +8,22 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.a8ariketa.ui.theme._8AriketaTheme
+import com.example.a8ariketa.ui.theme.AppTheme
 import org.json.JSONArray
 
 // Txakurraren datuak gordetzeko klasea
@@ -37,7 +40,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            _8AriketaTheme {
+            AppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TxakurrakAPP(
                         modifier = Modifier.padding(innerPadding)
@@ -50,34 +53,30 @@ class MainActivity : ComponentActivity() {
 
 // JSON fitxategia irakurtzeko funtzioa
 fun TxakurrakKargatu(context: android.content.Context): List<Txakurra> {
+    return runCatching {
+        val json = context.assets.open("txakurrak.json")
+            .bufferedReader()
+            .use { it.readText() }
 
-    val json = context.assets.open("txakurrak.json")
-        .bufferedReader()
-        .use { it.readText() }
-
-    val jsonArray = JSONArray(json)
-    val txakurrak = mutableListOf<Txakurra>()
-
-    for (i in 0 until jsonArray.length()) {
-
-        val objektua = jsonArray.getJSONObject(i)
-
-        txakurrak.add(
-            Txakurra(
-                izena = objektua.getString("izena"),
-                adina = objektua.getInt("adina"),
-                deskribapena = objektua.getString("deskribapena")
-            )
-        )
-    }
-
-    return txakurrak
+        val jsonArray = JSONArray(json)
+        buildList {
+            for (i in 0 until jsonArray.length()) {
+                val objektua = jsonArray.getJSONObject(i)
+                add(
+                    Txakurra(
+                        izena = objektua.optString("izena", "Izenik gabe"),
+                        adina = objektua.optInt("adina", 0),
+                        deskribapena = objektua.optString("deskribapena", "")
+                    )
+                )
+            }
+        }
+    }.getOrElse { emptyList() }
 }
 
 // Txakurren zerrenda erakusten du
 @Composable
 fun TxakurrakAPP(modifier: Modifier = Modifier) {
-
     val context = LocalContext.current
 
     val txakurrak = remember {
@@ -87,9 +86,10 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(8.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(txakurrak) { txakurra ->
+        items(txakurrak, key = { "${it.izena}_${it.adina}" }) { txakurra ->
             TxakurraItem(txakurra)
         }
     }
@@ -98,20 +98,16 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 // Txakur bakoitzaren txartela erakusten du
 @Composable
 fun TxakurraItem(txakurra: Txakurra) {
-
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium
     ) {
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             TxakurraIcon(txakurra)
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -124,12 +120,14 @@ fun TxakurraItem(txakurra: Txakurra) {
 // Txakurraren argazkia erakusten du
 @Composable
 fun TxakurraIcon(txakurra: Txakurra) {
-
     val context = LocalContext.current
 
     val irudiId = remember(txakurra.izena) {
+        val baliabideIzena = txakurra.izena
+            .lowercase()
+            .replace(" ", "_")
         context.resources.getIdentifier(
-            txakurra.izena.lowercase(),
+            baliabideIzena,
             "drawable",
             context.packageName
         )
@@ -139,7 +137,10 @@ fun TxakurraIcon(txakurra: Txakurra) {
         Image(
             painter = painterResource(id = irudiId),
             contentDescription = txakurra.izena,
-            modifier = Modifier.size(55.dp)
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(64.dp)
+                .clip(CircleShape)
         )
     }
 }
@@ -147,21 +148,27 @@ fun TxakurraIcon(txakurra: Txakurra) {
 // Txakurraren adina eta deskribapena erakusten ditu
 @Composable
 fun TxakurraInformazioa(txakurra: Txakurra) {
-
-    Column {
-
+    Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = txakurra.izena,
+            style = MaterialTheme.typography.displayMedium,
             fontWeight = FontWeight.Bold
         )
 
-        Text(
-            text = "${txakurra.adina} urte"
-        )
+        Spacer(modifier = Modifier.height(2.dp))
 
         Text(
-            text = txakurra.deskribapena
+            text = "${txakurra.adina} urte",
+            style = MaterialTheme.typography.bodyLarge
         )
+
+        if (txakurra.deskribapena.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = txakurra.deskribapena,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
     }
 }
 
@@ -169,8 +176,7 @@ fun TxakurraInformazioa(txakurra: Txakurra) {
 @Preview(showBackground = true)
 @Composable
 fun TxakurraPreview() {
-
-    _8AriketaTheme {
+    AppTheme {
         TxakurraItem(
             Txakurra(
                 izena = "Beltza",
