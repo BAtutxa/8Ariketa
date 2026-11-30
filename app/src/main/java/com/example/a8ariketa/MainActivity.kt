@@ -20,10 +20,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,7 +64,13 @@ fun TxakurrakAPP() {
     val txakurrak = remember { irakurriTxakurrak(context) }
 
     // PANTAILAREN EGITURA NAGUSIA (SCAFFOLD)
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TxakurrakTopAppBar()
+        }
+    ) { innerPadding ->
+
         // ZERRENDA BERTIKALA (LAZYCOLUMN)
         LazyColumn(
             modifier = Modifier
@@ -77,6 +85,21 @@ fun TxakurrakAPP() {
             }
         }
     }
+}
+
+// GOIKO BARRA MARRAZTEN DUEN FUNTZIOA
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TxakurrakTopAppBar(modifier: Modifier = Modifier) {
+    CenterAlignedTopAppBar(
+        title = {
+            Text(
+                text = "Txakurrak",
+                style = MaterialTheme.typography.displayMedium
+            )
+        },
+        modifier = modifier
+    )
 }
 
 // TXAKUR BAKOITZAREN TXARTELA (CARD) MARRAZTEN DUEN FUNTZIOA
