@@ -98,7 +98,10 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 @Composable
 fun TxakurraItem(txakurra: Txakurra, modifier: Modifier = Modifier) {
     //crea el contenedor visual tipo tarjeta
-    Card(modifier = modifier) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium
+    ) {
         //organiza los elementos interiores en horizontal
         Row(
             modifier = Modifier
@@ -148,7 +151,7 @@ fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
             //mostrar el nombre del perro
             text = izena,
             //usar el estilo de titulo mediano definido en Type.kt
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.displayMedium,
             //ponerlo en negrita
             fontWeight = FontWeight.Bold,
             //aplicar el color principal de la paleta definido en Color.kt y Theme.kt
@@ -158,13 +161,13 @@ fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
             //juntamos el numero de la variable adina con la palabra "urte"
             text = "$adina urte",
             //aplicar un tamañode letra mediano
-            style = MaterialTheme.typography.labelMedium
+            style = MaterialTheme.typography.bodyLarge
         )
         Text(
             //mostrar la descripcion del perro
             text = deskribapena,
             //usar el estilo estandar de texto de lectura del tema
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
