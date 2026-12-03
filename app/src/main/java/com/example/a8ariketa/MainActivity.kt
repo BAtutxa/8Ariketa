@@ -25,8 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -86,7 +88,9 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 
 @Composable
 fun TxakurraItem (txakurra: Txakurra, modifier: Modifier = Modifier){
-    Card() {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+    ) {
         Row (
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,7 +110,10 @@ fun TxakurraIcon(irudia: Int) {
     Image(
         painter = painterResource(irudia),
         contentDescription = null,
-        modifier = Modifier.size(60.dp)
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(60.dp)
+            .clip(MaterialTheme.shapes.small)
     )
 }
 
@@ -117,13 +124,12 @@ fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
     ) {
         Text(
             text = izena,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.displayMedium,
             color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = "$adina urte",
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.bodyLarge,
         )
         Text(
             text = deskribapena,
