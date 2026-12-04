@@ -5,21 +5,34 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -68,18 +81,58 @@ fun TxakurraItem(
     txakurra: Txakurra,
     modifier: Modifier = Modifier
 ) {
+    //aldagaiak kontrolatzeko
+    var handitu by remember { mutableStateOf(false) }
+
     Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_small))
+        Column(
+            modifier = Modifier.animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessHigh
+                )
+            )
         ) {
-            TxakurraIcon(txakurra.irudia)
-            TxakurraInformazioa(txakurra.izena, txakurra.adina)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_small))
+            ) {
+                TxakurraIcon(txakurra.irudia)
+                TxakurraInformazioa(txakurra.izena, txakurra.adina)
+                Spacer(modifier = Modifier.weight(1f))
+                TxakurraIkonoa(handitu = handitu, onClick = { handitu = !handitu })
+            }
+            if (handitu) {
+                TxakurraDeskribapena(
+                    txakurraDeskribapena = txakurra.deskribapena,
+                    modifier = Modifier.padding(
+                        start = dimensionResource(R.dimen.padding_medium),
+                        top = dimensionResource(R.dimen.padding_small),
+                        end = dimensionResource(R.dimen.padding_medium),
+                        bottom = dimensionResource(R.dimen.padding_medium)
+                    )
+                )
+            }
         }
+    }
+}
+
+@Composable
+fun TxakurraIkonoa(
+    handitu: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            imageVector = if (handitu) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null
+        )
     }
 }
 
@@ -118,11 +171,27 @@ fun TxakurraInformazioa(
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun TxakurraPreview() {
-    _8AriketaTheme(darkTheme = true){
-        TxakurrakAPP()
+fun TxakurraDeskribapena(
+    txakurraDeskribapena: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.deskribapena),
+            style = MaterialTheme.typography.labelSmall
+        )
+        Text(
+            text = txakurraDeskribapena,
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun TxakurraPreview() {
+    _8AriketaTheme {
+        TxakurrakAPP()
+    }
+}
