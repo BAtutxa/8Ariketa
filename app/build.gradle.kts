@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.example.a8ariketa"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -52,4 +54,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    //typography
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.13.0")
 }
