@@ -134,6 +134,17 @@ fun TxakurraInformazioa(
     }
 }
 
+@Composable
+fun TxakurraIkonoa(
+    onClick:() -> Unit,
+    modifier:Modifier = Modifier
+){
+    IconButton(onClick = onClick, modifier = modifier){
+        
+    }
+}
+
+
 @Preview(showBackground = true)
 @Composable
 fun TxakurraPreview() {
