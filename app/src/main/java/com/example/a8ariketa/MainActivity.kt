@@ -67,6 +67,7 @@ fun TxakurraItem(datua: Txakurra, modifier: Modifier = Modifier) {
             TxakurraIcon(datua)
             TxakurraInformazioa(datua)
         }
+
     }
 }
 
