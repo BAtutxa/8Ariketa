@@ -14,11 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -51,7 +55,10 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 
     LazyColumn(modifier = modifier) {
         items(txakurrak) { txakurra ->
-            TxakurraItem(txakurra = txakurra)
+            TxakurraItem(
+                txakurra = txakurra,
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_small))
+            )
         }
     }
 }
@@ -61,13 +68,18 @@ fun TxakurraItem(
     txakurra: Txakurra,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(dimensionResource(R.dimen.padding_small))
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium
     ) {
-        TxakurraIcon(txakurra.irudia)
-        TxakurraInformazioa(txakurra.izena, txakurra.adina)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_small))
+        ) {
+            TxakurraIcon(txakurra.irudia)
+            TxakurraInformazioa(txakurra.izena, txakurra.adina)
+        }
     }
 }
 
@@ -79,7 +91,9 @@ fun TxakurraIcon(
     Image(
         modifier = modifier
             .size(dimensionResource(R.dimen.image_size))
-            .padding(dimensionResource(R.dimen.padding_small)),
+            .padding(dimensionResource(R.dimen.padding_small))
+            .clip(MaterialTheme.shapes.small),
+        contentScale = ContentScale.Crop,
         painter = painterResource(txakurraIrudia),
         contentDescription = null
     )
@@ -94,10 +108,12 @@ fun TxakurraInformazioa(
     Column(modifier = modifier) {
         Text(
             text = txakurraIzena,
+            style = MaterialTheme.typography.displayMedium,
             modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
         )
         Text(
-            text = stringResource(R.string.urteak, txakurraAdina)
+            text = stringResource(R.string.urteak, txakurraAdina),
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
@@ -105,7 +121,8 @@ fun TxakurraInformazioa(
 @Preview(showBackground = true)
 @Composable
 fun TxakurraPreview() {
-    _8AriketaTheme {
+    _8AriketaTheme(darkTheme = true){
         TxakurrakAPP()
     }
 }
+
