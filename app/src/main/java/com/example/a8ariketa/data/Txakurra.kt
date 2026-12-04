@@ -25,7 +25,7 @@ private fun drawableForName(name: String): Int = when (name) {
     else -> R.drawable.beltza
 }
 
-private fun fallbackTxakurrak(): List<Txakurra> = listOf(
+private fun listaTxakurrak(): List<Txakurra> = listOf(
     Txakurra(R.drawable.beltza, "Beltza", 2, "Oso txakur jolastia da eta parkean korrika egitea maite du."),
     Txakurra(R.drawable.lur, "Lur", 16, "Txakur lasaia eta jakintsua, eguzkitan lo egitea gustuko duena."),
     Txakurra(R.drawable.txiki, "Txiki", 2, "Energia handikoa, beti baloiaren atzetik ibiltzen da."),
@@ -51,6 +51,6 @@ fun irakurriTxakurrak(context: Context): List<Txakurra> {
             )
         }
     } catch (_: Exception) {
-        fallbackTxakurrak()
+        listaTxakurrak()
     }
 }
