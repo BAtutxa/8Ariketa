@@ -41,6 +41,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.a8ariketa.data.Txakurra
 import com.example.a8ariketa.data.irakurriTxakurrak
 import com.example.a8ariketa.ui.theme._8AriketaTheme
@@ -108,14 +109,10 @@ fun TxakurraItem(
                 TxakurraIkonoa(handitu = handitu, onClick = { handitu = !handitu })
             }
             if (handitu) {
-                TxakurraDeskribapena(
-                    txakurraDeskribapena = txakurra.deskribapena,
-                    modifier = Modifier.padding(
-                        start = dimensionResource(R.dimen.padding_medium),
-                        top = dimensionResource(R.dimen.padding_small),
-                        end = dimensionResource(R.dimen.padding_medium),
-                        bottom = dimensionResource(R.dimen.padding_medium)
-                    )
+                Text(
+                    text = txakurra.deskribapena,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(8.dp)
                 )
             }
         }
@@ -166,23 +163,6 @@ fun TxakurraInformazioa(
         )
         Text(
             text = stringResource(R.string.urteak, txakurraAdina),
-            style = MaterialTheme.typography.bodyLarge
-        )
-    }
-}
-
-@Composable
-fun TxakurraDeskribapena(
-    txakurraDeskribapena: String,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = stringResource(R.string.deskribapena),
-            style = MaterialTheme.typography.labelSmall
-        )
-        Text(
-            text = txakurraDeskribapena,
             style = MaterialTheme.typography.bodyLarge
         )
     }
