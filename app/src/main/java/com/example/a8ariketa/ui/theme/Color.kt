@@ -1,7 +1,6 @@
 package com.example.a8ariketa.ui.theme
 
 import androidx.compose.ui.graphics.Color
-
 val primaryLight = Color(0xFF1F6A4E)
 val onPrimaryLight = Color(0xFFFFFFFF)
 val primaryContainerLight = Color(0xFFA8F2CE)
@@ -217,10 +216,5 @@ val surfaceContainerLowDarkHighContrast = Color(0xFF1B211E)
 val surfaceContainerDarkHighContrast = Color(0xFF2C322E)
 val surfaceContainerHighDarkHighContrast = Color(0xFF373D39)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF424844)
-
-
-
-
-
 
 
