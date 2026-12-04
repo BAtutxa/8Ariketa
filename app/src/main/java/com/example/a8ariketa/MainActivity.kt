@@ -17,20 +17,26 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.a8ariketa.models.Datuak
@@ -88,6 +94,9 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 
 @Composable
 fun TxakurraItem (txakurra: Txakurra, modifier: Modifier = Modifier){
+
+    var handitu by remember { mutableStateOf(false) }
+
     Card(
         shape = MaterialTheme.shapes.medium,
     ) {
@@ -99,14 +108,23 @@ fun TxakurraItem (txakurra: Txakurra, modifier: Modifier = Modifier){
         ) {
             TxakurraIcon(txakurra.irudia)
             Spacer(modifier = Modifier.width(12.dp))
-            TxakurraInformazioa(txakurra.izena, txakurra.adina, txakurra.deskribapena)
+            TxakurraInformazioa(
+                txakurra.izena,
+                txakurra.adina,
+                txakurra.deskribapena,
+                handitu = handitu,
+                modifier = Modifier.weight(1f)
+            )
+            TxakurraGezia(
+                handitu = handitu,
+                onClick = { handitu = !handitu }
+            )
         }
     }
 }
 
 @Composable
 fun TxakurraIcon(irudia: Int) {
-
     Image(
         painter = painterResource(irudia),
         contentDescription = null,
@@ -118,8 +136,9 @@ fun TxakurraIcon(irudia: Int) {
 }
 
 @Composable
-fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
+fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String, handitu: Boolean, modifier: Modifier = Modifier) {
     Column(
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
@@ -131,12 +150,27 @@ fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
             text = "$adina urte",
             style = MaterialTheme.typography.bodyLarge,
         )
-        Text(
-            text = deskribapena,
-            style = MaterialTheme.typography.bodyMedium,
+        if (handitu) {
+            Text(
+                text = deskribapena,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
+
+@Composable
+fun TxakurraGezia(
+    handitu: Boolean,
+    onClick:() -> Unit,
+    modifier: Modifier = Modifier
+){
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            imageVector = if(handitu) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null
         )
     }
-
 }
 
 @Preview(showBackground = true)
