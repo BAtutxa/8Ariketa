@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -77,7 +78,7 @@ fun TxakurraIcon(datua: Txakurra, modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(id),
         contentDescription = null,
-        modifier = Modifier.size(64.dp)
+        modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.small)
     )
 }
 
@@ -85,13 +86,16 @@ fun TxakurraIcon(datua: Txakurra, modifier: Modifier = Modifier) {
 fun TxakurraInformazioa(datua: Txakurra, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(start = 8.dp)) {
         Text(
-            text = "${datua.izena}/ ${datua.adina} urte",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
+            text = datua.izena,
+            style = MaterialTheme.typography.displayMedium
+        )
+        Text(
+            text = "${datua.adina} urte",
+            style = MaterialTheme.typography.bodyLarge
         )
         Text(
             text = datua.deskribapena,
-            style = MaterialTheme.typography.bodyMedium  // Aplica Hepta Slab
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
