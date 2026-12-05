@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,13 +16,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +67,7 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 
 @Composable
 fun TxakurraItem(datua: Txakurra, modifier: Modifier = Modifier) {
+    var handituta by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth().padding(8.dp),
         colors = CardDefaults.cardColors(
@@ -65,13 +77,18 @@ fun TxakurraItem(datua: Txakurra, modifier: Modifier = Modifier) {
     ) {
         Row(modifier = Modifier.padding(8.dp)) {
             TxakurraIcon(datua)
-            TxakurraInformazioa(datua)
+            TxakurraInformazioa(datua, handituta)
+            TxakurraButton(
+                expanded = handituta,
+                onClick = { handituta = !handituta }
+            )
         }
     }
 }
 
 @Composable
 fun TxakurraIcon(datua: Txakurra, modifier: Modifier = Modifier) {
+    var handituta by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val id = context.resources.getIdentifier(datua.irudia, "drawable", context.packageName)
 
@@ -83,8 +100,17 @@ fun TxakurraIcon(datua: Txakurra, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TxakurraInformazioa(datua: Txakurra, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.padding(start = 8.dp)) {
+fun TxakurraInformazioa(datua: Txakurra, expanded: Boolean, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .padding(start = 8.dp)
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessHigh
+                )
+            )
+    ) {
         Text(
             text = datua.izena,
             style = MaterialTheme.typography.displayMedium
@@ -93,13 +119,28 @@ fun TxakurraInformazioa(datua: Txakurra, modifier: Modifier = Modifier) {
             text = "${datua.adina} urte",
             style = MaterialTheme.typography.bodyLarge
         )
-        Text(
-            text = datua.deskribapena,
-            style = MaterialTheme.typography.bodyLarge
+        if (expanded) {
+            Text(
+                text = datua.deskribapena,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+    }
+}
+@Composable
+fun TxakurraButton(
+    expanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary
         )
     }
 }
-
 @Preview(showBackground = true)
 @Composable
 fun TxakurraPreview() {
