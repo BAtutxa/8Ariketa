@@ -1,5 +1,6 @@
 package com.example.a8ariketa
 
+import android.graphics.drawable.Icon
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -20,12 +21,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,13 +109,15 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 //recibe el objeto "txakurra" con todos los datos del perro actual
 @Composable
 fun TxakurraItem(txakurra: Txakurra, modifier: Modifier = Modifier) {
+    //aldagaiak kontrolatzeko Card-aren egoera
+    var handitu by remember { mutableStateOf(false) }
     //crea el contenedor visual tipo tarjeta
     Card(
         modifier = modifier
             .animateContentSize(
                 animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessHigh
                 )
             ),
         shape = MaterialTheme.shapes.medium
@@ -126,8 +137,28 @@ fun TxakurraItem(txakurra: Txakurra, modifier: Modifier = Modifier) {
             //crear un hueco vacio horizontal para separar la foto del texto
             Spacer(modifier = Modifier.width(12.dp))
             //Dibujar la columna con los tres textos
-            TxakurraInformazioa(txakurra.izena, txakurra.adina, txakurra.deskribapena)
+            TxakurraInformazioa(txakurra.izena, txakurra.adina)
+
+            TxakurIkonoa(handitu=handitu, onClick = {handitu = !handitu})
         }
+        if(handitu)
+            Text(
+                text = txakurra.deskribapena
+            )
+    }
+}
+
+@Composable
+fun TxakurIkonoa(
+    handitu: Boolean,
+    onClick:() -> Unit,
+    modifier: Modifier = Modifier
+){
+    IconButton(onClick = onClick, modifier = modifier){
+        Icon(
+            imageVector = if(handitu) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null,
+        )
     }
 }
 
@@ -151,7 +182,7 @@ fun TxakurraIcon(irudia: Int) {
 
 //recibe los tres datos de texto que necesita pintar en pantalla
 @Composable
-fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
+fun TxakurraInformazioa(izena: String, adina: Int) {
     //apila los tres elementos text en vertical y deja una separacion de 4.dp
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -170,12 +201,6 @@ fun TxakurraInformazioa(izena: String, adina: Int, deskribapena: String) {
             //juntamos el numero de la variable adina con la palabra "urte"
             text = "$adina urte",
             //aplicar un tamañode letra mediano
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Text(
-            //mostrar la descripcion del perro
-            text = deskribapena,
-            //usar el estilo estandar de texto de lectura del tema
             style = MaterialTheme.typography.bodyLarge
         )
     }
