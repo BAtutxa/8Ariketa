@@ -3,7 +3,6 @@ package com.example.a8ariketa.ui.theme
 import android.app.Activity
 
 import android.os.Build
-import androidx.annotation.keep.Unspecified
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

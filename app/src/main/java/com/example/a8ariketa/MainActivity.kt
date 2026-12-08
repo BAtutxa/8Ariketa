@@ -5,6 +5,9 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -103,7 +106,13 @@ fun TxakurraItem (txakurra: Txakurra, modifier: Modifier = Modifier){
         Row (
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(12.dp)
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioHighBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    )
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TxakurraIcon(txakurra.irudia)
@@ -168,7 +177,8 @@ fun TxakurraGezia(
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
             imageVector = if(handitu) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-            contentDescription = null
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary
         )
     }
 }
