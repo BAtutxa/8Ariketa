@@ -7,7 +7,8 @@ import org.json.JSONArray
 data class Txakurra(
     val irudia: String,
     val izena: String,
-    val adina: Int
+    val adina: Int,
+    val deskribapena: String
 )
 
 // ASSETS KARPETATIK JSON FITXATEGIA IRAKURTZEKO FUNTZIOA
@@ -31,7 +32,8 @@ fun irakurriTxakurrak(context: Context): List<Txakurra> {
                 Txakurra(
                     irudia = obj.getString("irudia"),
                     izena = obj.getString("izena"),
-                    adina = obj.getInt("adina")
+                    adina = obj.getInt("adina"),
+                    deskribapena = obj.getString("deskribapena")
                 )
             )
         }

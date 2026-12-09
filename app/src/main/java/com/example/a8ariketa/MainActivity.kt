@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,7 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.a8ariketa.data.Txakurra
@@ -125,11 +128,18 @@ fun TxakurraItem(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
-        // ELEMENTUAK BERTIKALEAN ANTOLATZEKO ZUTABEA (COLUMN)
+        // SPRING ANIMAZIOA (GOGORTASUN HANDIA ETA ERREBOTE HANDIA)
         Column(
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioHighBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    )
+                )
+                .padding(12.dp)
         ) {
-            // IRUDIA, INFORMAZIOA, DESKRIBAPENA ETA BOTOIA HORIZONTALEAN KOKATZEKO ERRENKADA (ROW)
+            // IRUDIA, INFORMAZIOA ETA BOTOIA HORIZONTALEAN KOKATZEKO ERRENKADA (ROW)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -146,33 +156,48 @@ fun TxakurraItem(
                     adina = txakurra.adina
                 )
 
-                // IZENAREN ETA ADINAREN ESKUINEAN LERRO BAKARREKO DESKRIBAPENA ERAKUTSI
-                Text(
-                    text = lortuTxakurDeskribapena(txakurra.izena),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 12.dp)
-                )
+                // BOTOIA ESKUINERA BULTZATZEKO TARTE MALGUA
+                Spacer(modifier = Modifier.weight(1f))
 
-                // TXARTELA ZABALTZEKO BOTOIA DEITU ETA EGOERA ALDATU
+                // TXARTELA ZABALTZEKO BOTOIA DEITU ETA ANIMAZIOA MARTXAN JARRI
                 TxakurraBotoia(
                     zabalduta = zabalduta,
                     onClick = { zabalduta = !zabalduta }
                 )
             }
 
-            // BOTOIA SAKATZEAN ERAKUSTEN DEN TESTU GEHIGARRIA
+            // IKONOA KLIKATZEAN ANIMAZIOAREKIN ERAKUSTEN DEN DESKRIBAPENA
             if (zabalduta) {
-                Text(
-                    text = "Hau ExpandMore erabiltzeko froga bat da",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(top = 8.dp)
+                TxakurraDeskribapena(
+                    deskribapena = lortuTxakurDeskribapena(txakurra.izena),
+                    modifier = Modifier.padding(
+                        top = 12.dp,
+                        start = 4.dp,
+                        end = 4.dp,
+                        bottom = 4.dp
+                    )
                 )
             }
         }
+    }
+}
+
+// TXAKURRAREN DESKRIBAPENA ERAKUSTEN DUEN FUNTZIOA
+@Composable
+fun TxakurraDeskribapena(
+    deskribapena: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = "Deskribapena:",
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = deskribapena,
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
 
@@ -246,7 +271,7 @@ fun TxakurraInformazioa(
 ) {
     // DATUAK BERTIKALEAN KOKATZEKO ZUTABEA (COLUMN)
     Column(modifier = modifier) {
-        // TXAKURRAREN IZENA DISPLAYMEDIUM ESTILOAREKIN
+        // TXAKURRAREN IZENA
         Text(
             text = izena,
             style = MaterialTheme.typography.displayMedium
