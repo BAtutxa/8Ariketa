@@ -1,15 +1,29 @@
+
 package com.example.a8ariketa
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -59,9 +73,11 @@ fun TxakurrakKargatu(context: android.content.Context): List<Txakurra> {
             .use { it.readText() }
 
         val jsonArray = JSONArray(json)
+
         buildList {
             for (i in 0 until jsonArray.length()) {
                 val objektua = jsonArray.getJSONObject(i)
+
                 add(
                     Txakurra(
                         izena = objektua.optString("izena", "Izenik gabe"),
@@ -77,6 +93,7 @@ fun TxakurrakKargatu(context: android.content.Context): List<Txakurra> {
 // Txakurren zerrenda erakusten du
 @Composable
 fun TxakurrakAPP(modifier: Modifier = Modifier) {
+
     val context = LocalContext.current
 
     val txakurrak = remember {
@@ -89,7 +106,10 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(txakurrak, key = { "${it.izena}_${it.adina}" }) { txakurra ->
+        items(
+            txakurrak,
+            key = { "${it.izena}_${it.adina}" }
+        ) { txakurra ->
             TxakurraItem(txakurra)
         }
     }
@@ -98,21 +118,112 @@ fun TxakurrakAPP(modifier: Modifier = Modifier) {
 // Txakur bakoitzaren txartela erakusten du
 @Composable
 fun TxakurraItem(txakurra: Txakurra) {
+
+    // Deskribapena erakutsi edo ezkutatzeko egoera
+    var zabalik by remember {
+        mutableStateOf(false)
+    }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessHigh
+                )
+            ),
         shape = MaterialTheme.shapes.medium
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+
+        Column(
+            modifier = Modifier.padding(12.dp)
         ) {
-            TxakurraIcon(txakurra)
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
 
-            TxakurraInformazioa(txakurra)
+                // Txakurraren argazkia
+                TxakurraIcon(txakurra)
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Txakurraren izena eta adina
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+
+                    Text(
+                        text = txakurra.izena,
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    Text(
+                        text = "${txakurra.adina} urte",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+                // ExpandMore eta ExpandLess ikonoak
+                if (txakurra.deskribapena.isNotBlank()) {
+
+                    IconButton(
+                        onClick = {
+                            zabalik = !zabalik
+                        }
+                    ) {
+
+                        Icon(
+                            imageVector = if (zabalik) {
+                                Icons.Filled.ExpandLess
+                            } else {
+                                Icons.Filled.ExpandMore
+                            },
+                            contentDescription = if (zabalik) {
+                                "Deskribapena ezkutatu"
+                            } else {
+                                "Deskribapena erakutsi"
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Deskribapenaren animazioa
+            AnimatedVisibility(
+                visible = zabalik,
+                enter = expandVertically(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioHighBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    )
+                ) + fadeIn(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioHighBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    )
+                ),
+                exit = shrinkVertically(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioHighBouncy,
+                        stiffness = Spring.StiffnessHigh
+                    )
+                ) + fadeOut()
+            ) {
+
+                Text(
+                    text = txakurra.deskribapena,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                )
+            }
         }
     }
 }
@@ -120,12 +231,15 @@ fun TxakurraItem(txakurra: Txakurra) {
 // Txakurraren argazkia erakusten du
 @Composable
 fun TxakurraIcon(txakurra: Txakurra) {
+
     val context = LocalContext.current
 
     val irudiId = remember(txakurra.izena) {
+
         val baliabideIzena = txakurra.izena
             .lowercase()
             .replace(" ", "_")
+
         context.resources.getIdentifier(
             baliabideIzena,
             "drawable",
@@ -134,6 +248,7 @@ fun TxakurraIcon(txakurra: Txakurra) {
     }
 
     if (irudiId != 0) {
+
         Image(
             painter = painterResource(id = irudiId),
             contentDescription = txakurra.izena,
@@ -145,37 +260,11 @@ fun TxakurraIcon(txakurra: Txakurra) {
     }
 }
 
-// Txakurraren adina eta deskribapena erakusten ditu
-@Composable
-fun TxakurraInformazioa(txakurra: Txakurra) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = txakurra.izena,
-            style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(2.dp))
-
-        Text(
-            text = "${txakurra.adina} urte",
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        if (txakurra.deskribapena.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = txakurra.deskribapena,
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
-    }
-}
-
 // Diseinuaren aurrebista erakusten du
 @Preview(showBackground = true)
 @Composable
 fun TxakurraPreview() {
+
     AppTheme {
         TxakurraItem(
             Txakurra(
