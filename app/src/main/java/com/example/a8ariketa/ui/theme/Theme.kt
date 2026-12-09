@@ -275,6 +275,7 @@ fun _8AriketaTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
+        shapes = Shapes,
         content = content
     )
 }

@@ -42,6 +42,9 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.animation)
+    implementation("androidx.compose.animation:animation-core")
+    implementation("androidx.compose.animation:animation-tooling-internal")
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -56,5 +59,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     //typography
-    implementation("androidx.compose.ui:ui-text-google-fonts:1.13.0")
+    implementation("androidx.compose.ui:ui-text-google-fonts")
+
+    //icons
+    implementation("androidx.compose.material:material-icons-extended")
+
+    //animation
+    implementation("androidx.compose.animation:animation")
 }

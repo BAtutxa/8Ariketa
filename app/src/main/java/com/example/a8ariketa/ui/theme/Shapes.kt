@@ -1,7 +1,10 @@
 package com.example.a8ariketa.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
-import com.example.a8ariketa.ui.theme.Shapes
 
-val Shapes = Shapes ( small = RoundedCornerShape (50.dp),)
+val Shapes = Shapes(
+    small = RoundedCornerShape(50.dp),
+    medium = RoundedCornerShape(0.dp, 16.dp, 0.dp, 16.dp)
+)

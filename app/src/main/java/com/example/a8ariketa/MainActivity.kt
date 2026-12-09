@@ -17,24 +17,30 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.a8ariketa.data.Txakurra
@@ -95,7 +101,7 @@ fun TxakurrakTopAppBar(modifier: Modifier = Modifier) {
         title = {
             Text(
                 text = "Txakurrak",
-                style = MaterialTheme.typography.displayMedium
+                style = MaterialTheme.typography.displayLarge
             )
         },
         modifier = modifier
@@ -108,32 +114,99 @@ fun TxakurraItem(
     txakurra: Txakurra,
     modifier: Modifier = Modifier
 ) {
+    // TXARTELA ZABALIK DAGOEN EDO EZ GORDETZEKO EGOERA
+    var zabalduta by remember { mutableStateOf(false) }
 
-// TXARTELAREN KOLORE BERRIA APLIKATU
+    // TXARTELARI MEDIUM SHAPE ETA KOLOREA APLIKATU
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
-        // IRUDIA ETA INFORMAZIOA HORIZONTALEAN KOKATZEKO ERRENKADA (ROW)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // ELEMENTUAK BERTIKALEAN ANTOLATZEKO ZUTABEA (COLUMN)
+        Column(
+            modifier = Modifier.padding(12.dp)
         ) {
-            // TXAKURRAREN ARGAZKIA ERAKUTSI
-            TxakurraIcon(irudiaIzena = txakurra.irudia)
-            // IRUDIAREN ETA TESTUAREN ARTEKO TARTEA
-            Spacer(modifier = Modifier.width(16.dp))
-            // TXAKURRAREN IZENA ETA ADINA ERAKUTSI
-            TxakurraInformazioa(
-                izena = txakurra.izena,
-                adina = txakurra.adina
-            )
+            // IRUDIA, INFORMAZIOA, DESKRIBAPENA ETA BOTOIA HORIZONTALEAN KOKATZEKO ERRENKADA (ROW)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // TXAKURRAREN ARGAZKIA ERAKUTSI
+                TxakurraIcon(irudiaIzena = txakurra.irudia)
+
+                // IRUDIAREN ETA TESTUAREN ARTEKO TARTEA
+                Spacer(modifier = Modifier.width(16.dp))
+
+                // TXAKURRAREN IZENA ETA ADINA ERAKUTSI
+                TxakurraInformazioa(
+                    izena = txakurra.izena,
+                    adina = txakurra.adina
+                )
+
+                // IZENAREN ETA ADINAREN ESKUINEAN LERRO BAKARREKO DESKRIBAPENA ERAKUTSI
+                Text(
+                    text = lortuTxakurDeskribapena(txakurra.izena),
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 12.dp)
+                )
+
+                // TXARTELA ZABALTZEKO BOTOIA DEITU ETA EGOERA ALDATU
+                TxakurraBotoia(
+                    zabalduta = zabalduta,
+                    onClick = { zabalduta = !zabalduta }
+                )
+            }
+
+            // BOTOIA SAKATZEAN ERAKUSTEN DEN TESTU GEHIGARRIA
+            if (zabalduta) {
+                Text(
+                    text = "Hau ExpandMore erabiltzeko froga bat da",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
         }
+    }
+}
+
+// TXAKURRAREN ARGAZKIAREN ARABERA EUSKARAZKO DESKRIBAPENA ITZULTZEN DUEN FUNTZIOA
+fun lortuTxakurDeskribapena(izena: String): String {
+    return when (izena) {
+        "Beltza" -> "Harri gainean etzanda dagoen txakur zuri alaia."
+        "Lur" -> "Elur-orein adarrak dituen txakur marroi maitagarria."
+        "Txiki" -> "Manta gainean etzanda dagoen txakurkume iletsu lasaia."
+        "Haizea" -> "Belardian jolastea gustuko duen corgi bizkorra."
+        "Lagun" -> "Begirada goxoa duen txakur beltz iletsu eta leiala."
+        "Sua" -> "Horma koloretsu baten aurrean eserita dagoen txakurra."
+        "Izar" -> "Manta artean goxo-goxo ezkutatzen den corgi txikia."
+        "Mendia" -> "Kuxin gainean lo kuluxka egiten ari den txakurra."
+        "Argia" -> "Ohe txurian etzanda dagoen txakur beltz iletsua."
+        else -> "Txakur jator eta maitagarria."
+    }
+}
+
+// TXAKURRAREN TXARTELA ZABALTZEKO BOTOIA MARRAZTEN DUEN FUNTZIOA
+@Composable
+fun TxakurraBotoia(
+    zabalduta: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Icon(
+            imageVector = if (zabalduta) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+            contentDescription = null
+        )
     }
 }
 
@@ -152,14 +225,14 @@ fun TxakurraIcon(
 
     // IRUDIA EXISTITZEN BADA, PANTAILAN MARRAZTU
     if (imageResId != 0) {
-        // ARGAZKIA BOROBIL FORMAREKIN ETA TAMAINA FINKOAREKIN
+        // ARGAZKIA GUZTIZ BOROBILA SMALL SHAPE ETA CROP ERABILIZ
         Image(
             painter = painterResource(id = imageResId),
             contentDescription = irudiaIzena,
             contentScale = ContentScale.Crop,
             modifier = modifier
                 .size(64.dp)
-                .clip(CircleShape)
+                .clip(MaterialTheme.shapes.small)
         )
     }
 }
@@ -173,16 +246,15 @@ fun TxakurraInformazioa(
 ) {
     // DATUAK BERTIKALEAN KOKATZEKO ZUTABEA (COLUMN)
     Column(modifier = modifier) {
-        // TXAKURRAREN IZENA LETRA LODIZ
+        // TXAKURRAREN IZENA DISPLAYMEDIUM ESTILOAREKIN
         Text(
             text = izena,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.displayMedium
         )
-        // TXAKURRAREN ADINA "URTE" HITZAREKIN
+        // TXAKURRAREN ADINA BODYLARGE ESTILOAREKIN
         Text(
             text = "$adina urte",
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyLarge
         )
     }
 }
